@@ -9,7 +9,6 @@ const PHONE = /(?:\d[\s().-]{0,2}){10,}/;
 export function cleanPost(form) {
 	const field = name => String(form.get(name) ?? '');
 	return {
-		kind: field('kind') === 'advice' ? 'advice' : 'rant',
 		text: field('text').replace(/\r\n?/g, '\n').replace(UNSAFE, ' ').replace(/\n{3,}/g, '\n\n').trim(),
 		name: field('name').replace(/\n/g, ' ').replace(UNSAFE, ' ').replace(/\s+/g, ' ').trim() || randomName(),
 	};
@@ -21,6 +20,11 @@ export function problem({ text, name }) {
 	if (name.length > MAX_NAME) return `Keep the name under ${MAX_NAME} characters.`;
 	if (PHONE.test(text) || PHONE.test(name)) return 'That looks like a phone number. Take it out and post again.';
 	return '';
+}
+
+// One emoji exactly, or nothing. Some keyboards leave off the mark that asks for the colour version.
+export function oneEmoji(s) {
+	return [s, `${s}\ufe0f`].find(e => /^\p{RGI_Emoji}$/v.test(e)) ?? '';
 }
 
 export const oneLine = text => text.replace(/\s+/g, ' ');

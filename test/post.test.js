@@ -1,13 +1,12 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { cardSize, cleanPost, problem, shorten, tileSize } from '../src/post.js';
+import { cardSize, cleanPost, oneEmoji, problem, shorten, tileSize } from '../src/post.js';
 
 const post = fields => cleanPost(new Map(Object.entries(fields)));
 
 test('cleans what people type', () => {
-	const p = post({ text: '  hello\r\n\r\n\r\n\r\nthere\u202e\u0000  ', name: '  Burnt \n Dosa ', kind: 'nonsense' });
-	assert.deepEqual(p, { kind: 'rant', text: 'hello\n\nthere', name: 'Burnt Dosa' });
-	assert.equal(post({ kind: 'advice', text: 'x' }).kind, 'advice');
+	const p = post({ text: '  hello\r\n\r\n\r\n\r\nthere\u202e\u0000  ', name: '  Burnt \n Dosa ' });
+	assert.deepEqual(p, { text: 'hello\n\nthere', name: 'Burnt Dosa' });
 });
 
 test('gives everyone a name', () => assert.match(post({ text: 'hi', name: '  ' }).name, /^\S+ \S/));
@@ -29,6 +28,12 @@ test('says what is wrong', () => {
 });
 
 test('shortens without cutting an emoji in half', () => assert.equal(shorten('😡😡😡😡', 3), '😡😡…'));
+
+test('takes one emoji and nothing else', () => {
+	for (const e of ['👍', '👎', '👨‍👩‍👧', '🇮🇳', '👍🏽', '❤️']) assert.equal(oneEmoji(e), e);
+	assert.equal(oneEmoji('❤'), '❤️');
+	for (const s of ['', 'a', '7', '👍👍', '<b>', '👍 ']) assert.equal(oneEmoji(s), '');
+});
 
 test('sizes follow length', () => {
 	assert.equal(tileSize('Monday.'), 'loud');

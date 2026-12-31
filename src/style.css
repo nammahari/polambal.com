@@ -7,6 +7,7 @@
 	--ink: #121211;
 	--muted: #6b6a67;
 	--wash: #f2f1ef;
+	--line: #e4e3e0;
 	--pink: #ff8ac9;
 	--on-pink: #121211;
 	--edge: 44px;
@@ -14,7 +15,7 @@
 }
 
 @media (prefers-color-scheme: dark) {
-	:root { --paper: #121211; --ink: #f4f3f1; --muted: #a09e99; --wash: #1e1d1b; }
+	:root { --paper: #121211; --ink: #f4f3f1; --muted: #a09e99; --wash: #1e1d1b; --line: #2c2b29; }
 }
 
 @view-transition { navigation: auto; }
@@ -37,19 +38,15 @@ button { background: none; border: 0; padding: 0; cursor: pointer; }
 /* --hole is whatever the face sits on, so the eyes and mouth look cut out. */
 .face { width: 1em; height: 1em; fill: currentColor; flex: none; }
 .face .eye { fill: var(--hole, var(--paper)); }
-.face path { fill: var(--hole, var(--paper)); stroke: var(--hole, var(--paper)); stroke-width: 2.6; stroke-linecap: round; stroke-linejoin: round; }
-.face path:not(.mouth) { fill: none; }
-.mouth { transition: d .12s var(--ease); }
+.mouth { fill: none; stroke: var(--hole, var(--paper)); stroke-width: 2.6; stroke-linecap: round; stroke-linejoin: round; }
+.mouth.open { fill: var(--hole, var(--paper)); }
 
-.top { display: flex; justify-content: space-between; align-items: center; height: 80px; padding: 0 var(--edge); }
-.top nav { display: flex; gap: 28px; }
-.top nav a { padding: 10px 0; color: var(--muted); }
-.top nav a[aria-current] { color: var(--ink); }
+.top { display: flex; align-items: center; height: 80px; padding: 0 var(--edge); }
 .name { padding: 10px 0; font-size: 22px; font-weight: 500; letter-spacing: -.04em; }
 .word { white-space: nowrap; }
 .word .face { width: .56em; height: .56em; margin: 0 .035em; vertical-align: -.015em; }
 
-.wall, .wall ul { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); grid-auto-rows: 244px; grid-auto-flow: dense; gap: 12px; }
+.wall, .wall ul { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); grid-auto-rows: 272px; grid-auto-flow: dense; gap: 12px; }
 .wall { padding: 0 var(--edge); }
 .wall ul { display: contents; list-style: none; }
 
@@ -62,49 +59,64 @@ button { background: none; border: 0; padding: 0; cursor: pointer; }
 .write ::placeholder { color: var(--on-pink); opacity: .74; }
 .write .error { margin: 8px 0 0; font-weight: 500; }
 .write .error:empty, .write .left:empty { display: none; }
-.write .left { position: absolute; right: 28px; bottom: 82px; margin: 0; font-variant-numeric: tabular-nums; }
+.write .left { margin: 8px 0 0; align-self: flex-end; font-variant-numeric: tabular-nums; }
 .row { display: flex; align-items: center; gap: 20px; margin-top: 16px; }
 .row .button { margin-left: auto; background: var(--on-pink); color: var(--pink); }
-.kind { display: flex; border: 0; padding: 0; min-width: 0; }
-.kind label { cursor: pointer; }
-.kind input { position: absolute; opacity: 0; }
-.kind span { display: block; padding: 12px 16px; border-radius: 100px; }
-.kind :checked + span { box-shadow: inset 0 0 0 2px var(--on-pink); font-weight: 500; }
-.kind :focus-visible + span { outline: 2px solid; outline-offset: 2px; }
 .from { display: flex; align-items: center; gap: 6px; min-width: 0; flex: 1; }
 .from input { min-width: 0; width: 100%; max-width: 13em; padding: 10px 0; background: none; border: 0; border-bottom: 2px solid var(--on-pink); border-radius: 0; outline-offset: 4px; font-weight: 500; text-overflow: ellipsis; }
 #shuffle { padding: 12px; margin-left: -4px; }
 #shuffle svg { display: block; width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; transition: transform .25s var(--ease); }
 
 .tile { --hole: var(--wash); position: relative; display: flex; flex-direction: column; justify-content: space-between; gap: 16px; background: var(--wash); border-radius: 28px; padding: 24px; overflow: hidden; transition: background-color .15s, color .15s, transform .16s var(--ease); }
-.tile.advice, .sheet.advice, .card.advice { --hole: var(--ink); background: var(--ink); color: var(--paper); }
+/* The shortest ones are the loudest. */
+.tile.loud { --hole: var(--ink); background: var(--ink); color: var(--paper); }
 .tile > a::after { content: ""; position: absolute; inset: 0; border-radius: 28px; }
 .tile > a:focus-visible { outline: 0; }
 .tile > a:focus-visible::after { outline: 3px solid var(--pink); outline-offset: -3px; }
 .tile:active:not(:has(button:active)) { transform: scale(.985); }
 .words { overflow-wrap: anywhere; font-weight: 500; letter-spacing: -.02em; }
-.tile .words { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 5; overflow: hidden; font-size: 28px; line-height: 1.15; letter-spacing: -.035em; }
+.tile .words { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 4; overflow: hidden; font-size: 28px; line-height: 1.15; letter-spacing: -.035em; }
 .wide { grid-column: span 2; }
 .wide .words { font-size: 24px; line-height: 1.25; }
 .tall { grid-row: span 2; }
-.tall .words { font-size: 20px; line-height: 1.4; -webkit-line-clamp: 13; }
+.tall .words { font-size: 20px; line-height: 1.4; -webkit-line-clamp: 14; }
 .large { grid-column: span 2; grid-row: span 2; }
 .large .words { font-size: 26px; line-height: 1.32; -webkit-line-clamp: 11; letter-spacing: -.025em; }
 .who { display: flex; align-items: center; gap: 8px; }
 .who .face { font-size: 24px; }
 .who > span { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.tile button { position: relative; z-index: 1; margin: -10px -12px -10px auto; padding: 10px 12px; font-weight: 500; }
+.share { position: relative; z-index: 1; margin: -10px -12px -10px auto; padding: 10px 12px; font-weight: 500; }
+
+/* Only the row of chips and the plus catch taps, the rest of the tile still opens the post. */
+.react { display: flex; align-items: center; margin: 10px 0 -8px -10px; }
+.chips { display: flex; flex-wrap: wrap; gap: 0 3px; height: 40px; overflow: hidden; }
+.chip, .more { position: relative; z-index: 1; display: flex; align-items: center; gap: 6px; height: 40px; padding: 0 10px; border-radius: 100px; font-weight: 500; font-variant-numeric: tabular-nums; transition: transform .16s var(--ease); }
+.chip span:empty { display: none; }
+.chip:active, .more:active, #picker button:active { transform: scale(.92); }
+.chip[aria-pressed=true] { box-shadow: inset 0 0 0 2px currentColor; }
+.chip:focus-visible, .more:focus-visible { outline-offset: -2px; border-radius: 100px; }
+.more svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; }
+.sheet .react { margin-top: 20px; font-size: 20px; }
+.sheet .chips { height: auto; }
+
+#picker { position: absolute; inset: auto; margin: 0; width: 272px; padding: 12px; border: 0; border-radius: 24px; background: var(--paper); color: var(--ink); box-shadow: 0 0 0 1px var(--line), 0 12px 32px rgb(0 0 0 / .18); }
+#picker div { display: grid; grid-template-columns: repeat(6, 1fr); }
+#picker button { height: 44px; font-size: 24px; border-radius: 12px; transition: transform .16s var(--ease); }
+#picker input { width: 100%; margin-top: 8px; padding: 10px 14px; border: 0; border-radius: 100px; background: var(--wash); }
+#picker input.wrong { box-shadow: inset 0 0 0 2px var(--pink); }
 
 @media (hover: hover) and (pointer: fine) {
-	.tile.rant:hover { --hole: var(--pink); background: var(--pink); color: var(--on-pink); }
-	.tile button { opacity: 0; transition: opacity .15s; }
-	.tile:hover button, .tile button:focus-visible, .tile button.done { opacity: 1; }
-	.tile button:hover, .acts a:hover, .acts form button:hover, .end a:hover, .top nav a:hover { text-decoration: underline; text-underline-offset: 4px; }
+	.tile:hover { --hole: var(--pink); background: var(--pink); color: var(--on-pink); }
+	.share { opacity: 0; transition: opacity .15s; }
+	.tile:hover .share, .share:focus-visible, .share.done { opacity: 1; }
+	.chip:hover, .more:hover { background: color-mix(in srgb, currentColor 12%, transparent); }
+	#picker button:hover { background: var(--wash); }
+	.share:hover, .acts a:hover, .acts form button:hover, .end a:hover { text-decoration: underline; text-underline-offset: 4px; }
 	#shuffle:hover svg { transform: rotate(60deg); }
 }
 
 .empty { grid-column: span 2; align-self: end; padding: 24px; font-weight: 500; font-size: 28px; line-height: 1.15; letter-spacing: -.035em; color: var(--muted); }
-.more { padding: 40px var(--edge) 0; text-align: center; }
+.older { padding: 40px var(--edge) 0; text-align: center; }
 
 .one { max-width: 960px; margin: 0 auto; padding: 24px var(--edge) 0; }
 .out h1 { margin-bottom: 12px; }
@@ -127,7 +139,6 @@ button { background: none; border: 0; padding: 0; cursor: pointer; }
 
 /* The picture that goes out with a shared link, 1200 by 630. */
 .card { --hole: var(--pink); display: flex; flex-direction: column; justify-content: space-between; width: 1200px; height: 630px; padding: 64px; background: var(--pink); color: var(--on-pink); overflow: hidden; }
-.card.advice { --hole: #121211; background: #121211; color: #fff; }
 .card .words { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 7; overflow: hidden; font-size: 44px; line-height: 1.25; }
 .card.m .words { font-size: 58px; line-height: 1.2; -webkit-line-clamp: 5; letter-spacing: -.035em; }
 .card.l .words { font-size: 82px; line-height: 1.08; -webkit-line-clamp: 4; letter-spacing: -.045em; }
@@ -145,17 +156,16 @@ button { background: none; border: 0; padding: 0; cursor: pointer; }
 
 @media (max-width: 1100px) {
 	.wall, .wall ul { grid-template-columns: repeat(3, minmax(0, 1fr)); }
-	.row { flex-wrap: wrap; gap: 12px 16px; }
-	.from { order: -1; flex-basis: 100%; }
-	.from input { max-width: none; }
-	.write .left { bottom: 140px; }
 }
 
 @media (max-width: 760px) {
 	:root { --edge: 12px; }
 	.top { height: 64px; padding: 0 16px; }
-	.top nav { gap: 20px; }
 	.wall, .wall ul { grid-template-columns: repeat(2, minmax(0, 1fr)); grid-auto-rows: minmax(172px, auto); gap: 8px; }
+	.row { flex-wrap: wrap; gap: 16px; }
+	.from { flex-basis: 100%; }
+	.from input { max-width: none; }
+	.row .button { width: 100%; }
 	.write { grid-row: auto; padding: 20px; border-radius: 24px; }
 	.write textarea { min-height: 148px; font-size: 20px; field-sizing: content; }
 	.tile { border-radius: 24px; padding: 16px; }
@@ -164,7 +174,10 @@ button { background: none; border: 0; padding: 0; cursor: pointer; }
 	.tall, .large { grid-column: span 2; grid-row: auto; }
 	.tall .words, .large .words { font-size: 17px; -webkit-line-clamp: 9; }
 	.who .face { font-size: 20px; }
-	.loud button { display: none; }
+	.loud .share { display: none; }
+	.react { margin-left: -8px; align-items: flex-end; }
+	.chips { height: auto; }
+	.chip, .more { padding: 0 8px; }
 	.one { padding-top: 8px; }
 	.out { padding-left: 4px; }
 	.sheet { border-radius: 24px; padding: 24px 20px; }

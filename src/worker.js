@@ -1,9 +1,8 @@
-import { cleanPost, problem } from './post.js';
+import { cleanPost, oneEmoji, problem } from './post.js';
 import * as views from './views.js';
 
 const PER_PAGE = 40, MAX_BODY = 40 * 1024, REPORTS_TO_HIDE = 5;
 const CSP = "default-src 'self'; style-src 'self' 'unsafe-inline'; object-src 'none'; base-uri 'none'; form-action 'self'; frame-ancestors 'none'";
-const WALLS = { '/': '', '/rants': 'rant', '/advice': 'advice' };
 const ID = '([a-z2-9]{8})';
 
 // Browsers always check back, our edge keeps a copy for `seconds`.
@@ -37,19 +36,21 @@ async function route(req, env, ctx) {
 	if (req.method === 'POST') {
 		if (req.headers.get('origin') !== url.origin) return new Response('Wrong origin', { status: 403 });
 		if (path === '/post') return create(req, env, ctx, url);
-		const m = path.match(`^/p/${ID}/report$`);
-		return m ? report(req, env, ctx, url, m[1]) : missing();
+		const m = path.match(`^/p/${ID}/(report|react)$`);
+		if (!m) return missing();
+		return m[2] === 'react' ? react(req, env, ctx, url, m[1]) : report(req, env, ctx, url, m[1]);
 	}
 	if (req.method !== 'GET' && req.method !== 'HEAD') return new Response('Method not allowed', { status: 405 });
 
-	if (path in WALLS) return cached(req, ctx, () => wall(env, url, WALLS[path]));
+	if (path === '/') return cached(req, ctx, () => wall(env, url));
 	const m = path.match(`^/p/${ID}(/card|\\.png)?$`);
 	if (!m) return missing();
 	if (m[2] === '.png') return cached(req, ctx, () => image(env, url, m[1]));
 	return cached(req, ctx, async () => {
 		const p = await find(env, m[1]);
 		if (!p) return missing();
-		return m[2] ? html(views.card(p), 200, 60) : html(views.post(p, url), 200, 60);
+		if (m[2]) return html(views.card(p), 200, 60);
+		return html(views.post((await withReactions(env, [p]))[0], url), 200, 60);
 	});
 }
 
@@ -68,17 +69,20 @@ const forget = (url, paths) => Promise.all(paths.map(p => caches.default.delete(
 
 const find = (env, id) => env.DB.prepare('SELECT * FROM posts WHERE id = ? AND hidden = 0').bind(id).first();
 
-async function page(env, kind, before = Number.MAX_SAFE_INTEGER) {
-	const { results } = kind
-		? await env.DB.prepare('SELECT * FROM posts WHERE hidden = 0 AND kind = ? AND n < ? ORDER BY n DESC LIMIT ?').bind(kind, before, PER_PAGE + 1).all()
-		: await env.DB.prepare('SELECT * FROM posts WHERE hidden = 0 AND n < ? ORDER BY n DESC LIMIT ?').bind(before, PER_PAGE + 1).all();
-	const posts = results.slice(0, PER_PAGE);
+async function page(env, before = Number.MAX_SAFE_INTEGER) {
+	const { results } = await env.DB.prepare('SELECT * FROM posts WHERE hidden = 0 AND n < ? ORDER BY n DESC LIMIT ?').bind(before, PER_PAGE + 1).all();
+	const posts = await withReactions(env, results.slice(0, PER_PAGE));
 	return { posts, older: results.length > PER_PAGE && posts.at(-1).n };
 }
 
-async function wall(env, url, kind) {
+async function withReactions(env, posts) {
+	const { results } = await env.DB.prepare('SELECT post_id, emoji, COUNT(*) AS count FROM reactions WHERE post_id IN (SELECT value FROM json_each(?)) GROUP BY post_id, emoji ORDER BY count DESC').bind(JSON.stringify(posts.map(p => p.id))).all();
+	return posts.map(p => ({ ...p, reactions: results.filter(r => r.post_id === p.id) }));
+}
+
+async function wall(env, url) {
 	const before = Number(url.searchParams.get('before')) || undefined;
-	return html(views.wall({ ...await page(env, kind, before), kind, url, first: !before }), 200, 10);
+	return html(views.wall({ ...await page(env, before), url, first: !before }), 200, 10);
 }
 
 async function create(req, env, ctx, url) {
@@ -87,15 +91,15 @@ async function create(req, env, ctx, url) {
 	if (form.get('website')) return Response.redirect(url.origin, 303); // Only bots see this field.
 
 	const p = cleanPost(form);
-	const again = async (error, status) => html(views.wall({ ...await page(env, ''), kind: '', url, first: true, draft: p, error }), status);
+	const again = async (error, status) => html(views.wall({ ...await page(env), url, first: true, draft: p, error }), status);
 	const wrong = problem(p);
 	if (wrong) return again(wrong, 422);
 	const { success } = await env.LIMIT.limit({ key: `post:${visitor(req)}` });
 	if (!success) return again('That’s a lot of grumbling in one minute. Breathe, then post again.', 429);
 
 	const id = newID();
-	await env.DB.prepare('INSERT INTO posts (id, kind, text, name, created_at) VALUES (?, ?, ?, ?, ?)').bind(id, p.kind, p.text, p.name, new Date().toISOString()).run();
-	ctx.waitUntil(forget(url, Object.keys(WALLS)));
+	await env.DB.prepare('INSERT INTO posts (id, text, name, created_at) VALUES (?, ?, ?, ?)').bind(id, p.text, p.name, new Date().toISOString()).run();
+	ctx.waitUntil(forget(url, ['/']));
 	// Drawn now so it is ready by the time the link is pasted somewhere.
 	ctx.waitUntil(draw(env, url, id).catch(e => console.error(JSON.stringify({ at: 'draw', id, error: e.message }))));
 	return Response.redirect(`${url.origin}/p/${id}?new`, 303);
@@ -108,17 +112,43 @@ function newID() {
 	return Array.from(crypto.getRandomValues(new Uint8Array(8)), b => letters[b % 32]).join('');
 }
 
+async function scramble(env, id, who) {
+	if (!env.SALT) throw new Error('SALT is not set');
+	const digest = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(`${env.SALT}:${id}:${who}`));
+	return new Uint8Array(digest).toHex();
+}
+
+// `who` is a random key the browser made up. Whole streets share one IP address on mobile, so that can't be it.
+async function react(req, env, ctx, url, id) {
+	const json = (body, status = 200) => Response.json(body, { status, headers: { 'cache-control': 'no-store' } });
+	if (!(Number(req.headers.get('content-length')) <= 1024)) return json({ error: 'Too big' }, 413);
+	const form = await req.formData(), emoji = oneEmoji(String(form.get('emoji') ?? '')), who = String(form.get('who') ?? '');
+	if (!emoji || !/^[0-9a-f-]{36}$/.test(who)) return json({ error: 'Not an emoji' }, 422);
+	const { success } = await env.REACT_LIMIT.limit({ key: visitor(req) });
+	if (!success) return json({ error: 'Slow down' }, 429);
+	if (!await find(env, id)) return json({ error: 'Gone' }, 404);
+
+	const key = await scramble(env, id, who);
+	const change = form.get('on') === '1'
+		? env.DB.prepare('INSERT INTO reactions (post_id, emoji, who) VALUES (?, ?, ?) ON CONFLICT DO NOTHING')
+		: env.DB.prepare('DELETE FROM reactions WHERE post_id = ? AND emoji = ? AND who = ?');
+	const [, { results }] = await env.DB.batch([
+		change.bind(id, emoji, key),
+		env.DB.prepare('SELECT COUNT(*) AS count FROM reactions WHERE post_id = ? AND emoji = ?').bind(id, emoji),
+	]);
+	ctx.waitUntil(forget(url, ['/', `/p/${id}`]));
+	return json({ emoji, count: results[0].count });
+}
+
 async function report(req, env, ctx, url, id) {
 	const { success } = await env.LIMIT.limit({ key: `report:${visitor(req)}` });
 	if (success && await find(env, id)) {
-		if (!env.SALT) throw new Error('SALT is not set');
-		const digest = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(`${env.SALT}:${id}:${visitor(req)}`));
 		await env.DB.batch([
-			env.DB.prepare('INSERT INTO reports (post_id, who) VALUES (?, ?) ON CONFLICT DO NOTHING').bind(id, new Uint8Array(digest).toHex()),
+			env.DB.prepare('INSERT INTO reports (post_id, who) VALUES (?, ?) ON CONFLICT DO NOTHING').bind(id, await scramble(env, id, visitor(req))),
 			env.DB.prepare('UPDATE posts SET hidden = 1 WHERE id = ?1 AND (SELECT COUNT(*) FROM reports WHERE post_id = ?1) >= ?2').bind(id, REPORTS_TO_HIDE),
 		]);
 		if (!await find(env, id)) {
-			ctx.waitUntil(forget(url, [...Object.keys(WALLS), `/p/${id}`, `/p/${id}.png`]));
+			ctx.waitUntil(forget(url, ['/', `/p/${id}`, `/p/${id}.png`]));
 			return html(views.oops('Gone.', 'Enough people reported that one, so it’s off the wall.'));
 		}
 	}
