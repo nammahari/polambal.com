@@ -1,4 +1,4 @@
-import { cleanPost, oneEmoji, problem } from './post.js';
+import { cleanPost, problem, REACTIONS } from './post.js';
 import * as views from './views.js';
 
 const PER_PAGE = 40, MAX_BODY = 40 * 1024, REPORTS_TO_HIDE = 5;
@@ -122,8 +122,8 @@ async function scramble(env, id, who) {
 async function react(req, env, ctx, url, id) {
 	const json = (body, status = 200) => Response.json(body, { status, headers: { 'cache-control': 'no-store' } });
 	if (!(Number(req.headers.get('content-length')) <= 1024)) return json({ error: 'Too big' }, 413);
-	const form = await req.formData(), emoji = oneEmoji(String(form.get('emoji') ?? '')), who = String(form.get('who') ?? '');
-	if (!emoji || !/^[0-9a-f-]{36}$/.test(who)) return json({ error: 'Not an emoji' }, 422);
+	const form = await req.formData(), emoji = form.get('emoji'), who = String(form.get('who') ?? '');
+	if (!REACTIONS.includes(emoji) || !/^[0-9a-f-]{36}$/.test(who)) return json({ error: 'Not a reaction' }, 422);
 	const { success } = await env.REACT_LIMIT.limit({ key: visitor(req) });
 	if (!success) return json({ error: 'Slow down' }, 429);
 	if (!await find(env, id)) return json({ error: 'Gone' }, 404);

@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { cardSize, cleanPost, oneEmoji, problem, shorten, tileSize } from '../src/post.js';
+import { cardSize, cleanPost, problem, shorten, tileSize } from '../src/post.js';
 
 const post = fields => cleanPost(new Map(Object.entries(fields)));
 
@@ -28,12 +28,6 @@ test('says what is wrong', () => {
 });
 
 test('shortens without cutting an emoji in half', () => assert.equal(shorten('😡😡😡😡', 3), '😡😡…'));
-
-test('takes one emoji and nothing else', () => {
-	for (const e of ['👍', '👎', '👨‍👩‍👧', '🇮🇳', '👍🏽', '❤️']) assert.equal(oneEmoji(e), e);
-	assert.equal(oneEmoji('❤'), '❤️');
-	for (const s of ['', 'a', '7', '👍👍', '<b>', '👍 ']) assert.equal(oneEmoji(s), '');
-});
 
 test('sizes follow length', () => {
 	assert.equal(tileSize('Monday.'), 'loud');

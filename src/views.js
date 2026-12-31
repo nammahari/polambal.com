@@ -1,5 +1,5 @@
 import { randomName } from '../public/names.js';
-import { cardSize, isTamil, MAX_NAME, MAX_TEXT, oneLine, shorten, tileSize } from './post.js';
+import { cardSize, isTamil, MAX_NAME, MAX_TEXT, oneLine, REACTIONS, shorten, tileSize } from './post.js';
 import css from './style.css';
 
 const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
@@ -70,12 +70,11 @@ const chip = (emoji, count) => `<button type="button" class="chip" data-emoji="$
 
 function reactions(p, max) {
 	const count = emoji => p.reactions.find(r => r.emoji === emoji)?.count;
-	const others = p.reactions.filter(r => r.emoji !== '👍' && r.emoji !== '👎').slice(0, max);
-	return `<div class="react" data-post="${p.id}"><div class="chips">${chip('👍', count('👍'))}${chip('👎', count('👎'))}${others.map(r => chip(r.emoji, r.count)).join('')}</div><button type="button" class="more" aria-label="React with any emoji"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button></div>`;
+	const others = p.reactions.filter(r => r.emoji !== '👍' && REACTIONS.includes(r.emoji)).slice(0, max);
+	return `<div class="react" data-post="${p.id}"><div class="chips">${chip('👍', count('👍'))}${others.map(r => chip(r.emoji, r.count)).join('')}</div><button type="button" class="more" aria-label="More reactions"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button></div>`;
 }
 
-const PICKS = ['😂', '😭', '😡', '🙄', '🤦', '💀', '❤️', '🔥', '🙏', '👏', '🤝', '🍿'];
-const picker = `<div id="picker" popover aria-label="Pick an emoji"><div>${PICKS.map(e => `<button type="button" data-pick="${e}">${e}</button>`).join('')}</div><input aria-label="Or type any emoji" placeholder="Or type any emoji" autocomplete="off" enterkeyhint="done"></div>`;
+const picker = `<div id="picker" popover aria-label="Pick a reaction"><div>${REACTIONS.slice(1).map(e => `<button type="button" data-pick="${e}">${e}</button>`).join('')}</div></div>`;
 
 const tile = p => `<li class="tile ${tileSize(p.text)}" style="view-transition-name:p-${p.id}">
 	<a href="/p/${p.id}"><span class="words" dir="auto"${lang(p.text)}>${esc(shorten(p.text, 900))}</span></a>

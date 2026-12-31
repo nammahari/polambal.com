@@ -102,8 +102,6 @@ button { background: none; border: 0; padding: 0; cursor: pointer; }
 #picker { position: absolute; inset: auto; margin: 0; width: 272px; padding: 12px; border: 0; border-radius: 24px; background: var(--paper); color: var(--ink); box-shadow: 0 0 0 1px var(--line), 0 12px 32px rgb(0 0 0 / .18); }
 #picker div { display: grid; grid-template-columns: repeat(6, 1fr); }
 #picker button { height: 44px; font-size: 24px; border-radius: 12px; transition: transform .16s var(--ease); }
-#picker input { width: 100%; margin-top: 8px; padding: 10px 14px; border: 0; border-radius: 100px; background: var(--wash); }
-#picker input.wrong { box-shadow: inset 0 0 0 2px var(--pink); }
 
 @media (hover: hover) and (pointer: fine) {
 	.tile:hover { --hole: var(--pink); background: var(--pink); color: var(--on-pink); }

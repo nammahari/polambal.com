@@ -101,7 +101,7 @@ async function react(row, emoji) {
 		chip.dataset.emoji = emoji;
 		chip.firstChild.data = emoji;
 		show(chip, 0, false);
-		row.querySelector('.chips').children[1].after(chip);
+		row.querySelector('.chips').children[0].after(chip);
 	}
 	const id = row.dataset.post, was = chip.getAttribute('aria-pressed') === 'true', count = Number(chip.lastElementChild.textContent);
 	show(chip, count + (was ? -1 : 1), !was);
@@ -138,12 +138,3 @@ function choose(emoji) {
 	// Already reacted with this one? Picking it again should not take it away.
 	if (find(row, emoji)?.getAttribute('aria-pressed') !== 'true') react(row, emoji);
 }
-
-picker?.querySelector('input').addEventListener('input', e => {
-	const box = e.target, typed = box.value.trim(), first = [...new Intl.Segmenter().segment(typed)][0]?.segment ?? '';
-	const ok = /^\p{Extended_Pictographic}|^\p{Regional_Indicator}{2}|^[0-9#*]\ufe0f/u.test(first);
-	box.classList.toggle('wrong', Boolean(typed) && !ok);
-	if (!ok || e.isComposing) return;
-	box.value = '';
-	choose(first);
-});

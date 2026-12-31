@@ -22,10 +22,8 @@ export function problem({ text, name }) {
 	return '';
 }
 
-// One emoji exactly, or nothing. Some keyboards leave off the mark that asks for the colour version.
-export function oneEmoji(s) {
-	return [s, `${s}\ufe0f`].find(e => /^\p{RGI_Emoji}$/v.test(e)) ?? '';
-}
+// Kind ones only. The server takes nothing outside this list.
+export const REACTIONS = ['👍', '❤️', '😂', '🤗', '👏', '🙌', '🔥', '🎉', '💪', '🙏', '🤝', '😍', '🌻'];
 
 export const oneLine = text => text.replace(/\s+/g, ' ');
 
