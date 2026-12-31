@@ -41,7 +41,7 @@ function page({ title, description, url, path = '', image = '/og.png', robots, b
 	<main>${body}</main>
 	<footer class="end">
 		<p>Something nasty on the wall? Open it and press Report.</p>
-		<p><a href="https://nammahari.com">Made by Hari</a></p>
+		<p><a href="https://github.com/nammahari/polambal.com">Source</a><a href="https://nammahari.com">Made by Hari</a></p>
 		<div class="huge">${wordmark}</div>
 	</footer>
 </body>

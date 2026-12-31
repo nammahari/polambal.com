@@ -133,6 +133,7 @@ button { background: none; border: 0; padding: 0; cursor: pointer; }
 .acts form button { color: var(--muted); }
 
 .end { display: flex; justify-content: space-between; flex-wrap: wrap; gap: 4px 24px; margin-top: 160px; padding: 0 var(--edge); overflow: hidden; color: var(--muted); }
+.end a + a { margin-left: 24px; }
 .huge { width: 100%; margin-top: 24px; color: var(--ink); font-weight: 500; font-size: 23.4vw; line-height: 1; letter-spacing: -.065em; margin-left: -.05em; margin-bottom: -.06em; user-select: none; -webkit-user-select: none; }
 
 /* The picture that goes out with a shared link, 1200 by 630. */
