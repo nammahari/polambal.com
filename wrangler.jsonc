@@ -10,6 +10,5 @@
 	"r2_buckets": [{ "binding": "CARDS", "bucket_name": "polambal-cards" }],
 	"browser": { "binding": "BROWSER" },
 	"ratelimits": [{ "name": "LIMIT", "namespace_id": "5191", "simple": { "limit": 4, "period": 60 } }, { "name": "REACT_LIMIT", "namespace_id": "5192", "simple": { "limit": 40, "period": 60 } }],
-	// Only our own error lines. Request logs and traces can hold visitor details, and this wall is anonymous.
 	"observability": { "enabled": true, "logs": { "enabled": true, "invocation_logs": false }, "traces": { "enabled": false } }
 }

@@ -35,15 +35,13 @@ button { background: none; border: 0; padding: 0; cursor: pointer; }
 .button:active { transform: scale(.97); }
 .button:focus-visible { border-radius: 100px; }
 
-/* --hole is whatever the face sits on, so the eyes and mouth look cut out. */
 .face { width: 1em; height: 1em; fill: currentColor; flex: none; }
-.face .eye { fill: var(--hole, var(--paper)); }
-.mouth { fill: none; stroke: var(--hole, var(--paper)); stroke-width: 2.6; stroke-linecap: round; stroke-linejoin: round; }
-.mouth.open { fill: var(--hole, var(--paper)); }
+.face .eye { fill: var(--cutout, var(--paper)); }
+.mouth { fill: none; stroke: var(--cutout, var(--paper)); stroke-width: 2.6; stroke-linecap: round; stroke-linejoin: round; }
+.mouth.open { fill: var(--cutout, var(--paper)); }
 
 .top { display: flex; align-items: center; height: 80px; padding: 0 var(--edge); }
 .name { padding: 10px 0; font-size: 22px; font-weight: 500; letter-spacing: -.04em; }
-/* The logo looks around. site.js moves these. */
 .word .face > :not(:first-child), .say .face > :not(:first-child) { transform-box: fill-box; transform-origin: center; transition: transform .2s var(--ease); }
 .word { white-space: nowrap; }
 .word .face { width: .56em; height: .56em; margin: 0 .035em; vertical-align: -.015em; }
@@ -52,7 +50,7 @@ button { background: none; border: 0; padding: 0; cursor: pointer; }
 .wall { padding: 0 var(--edge); }
 .wall ul { display: contents; list-style: none; }
 
-.write { --hole: var(--pink); grid-column: span 2; grid-row: span 2; display: flex; flex-direction: column; position: relative; background: var(--pink); color: var(--on-pink); border-radius: 28px; padding: 28px; }
+.write { --cutout: var(--pink); grid-column: span 2; grid-row: span 2; display: flex; flex-direction: column; position: relative; background: var(--pink); color: var(--on-pink); border-radius: 28px; padding: 28px; }
 .write h1, .out h1 { font-weight: 500; font-size: clamp(44px, 4.8vw, 80px); line-height: 1.05; letter-spacing: -.05em; }
 .say { display: flex; justify-content: space-between; align-items: flex-start; }
 .say .face { font-size: clamp(56px, 6vw, 96px); }
@@ -60,8 +58,8 @@ button { background: none; border: 0; padding: 0; cursor: pointer; }
 .write textarea { flex: 1; min-height: 96px; margin: 20px 0 0; padding: 0; background: none; border: 0; border-radius: 0; outline: 0; resize: none; font-size: 24px; line-height: 1.35; letter-spacing: -.02em; font-weight: 500; }
 .write ::placeholder { color: var(--on-pink); opacity: .74; }
 .write .error { margin: 8px 0 0; font-weight: 500; }
-.write .error:empty, .write .left:empty { display: none; }
-.write .left { margin: 8px 0 0; align-self: flex-end; font-variant-numeric: tabular-nums; }
+.write .error:empty, .write .remaining:empty { display: none; }
+.write .remaining { margin: 8px 0 0; align-self: flex-end; font-variant-numeric: tabular-nums; }
 .row { display: flex; align-items: center; gap: 20px; margin-top: 16px; }
 .row .button { margin-left: auto; background: var(--on-pink); color: var(--pink); }
 .from { display: flex; align-items: center; gap: 6px; min-width: 0; flex: 1; }
@@ -69,9 +67,8 @@ button { background: none; border: 0; padding: 0; cursor: pointer; }
 #shuffle { padding: 12px; margin-left: -4px; }
 #shuffle svg { display: block; width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; transition: transform .25s var(--ease); }
 
-.tile { --hole: var(--wash); position: relative; display: flex; flex-direction: column; justify-content: space-between; gap: 16px; background: var(--wash); border-radius: 28px; padding: 24px; overflow: hidden; transition: background-color .15s, color .15s, transform .16s var(--ease); }
-/* The shortest ones are the loudest. */
-.tile.loud { --hole: var(--ink); background: var(--ink); color: var(--paper); }
+.tile { --cutout: var(--wash); position: relative; display: flex; flex-direction: column; justify-content: space-between; gap: 16px; background: var(--wash); border-radius: 28px; padding: 24px; overflow: hidden; transition: background-color .15s, color .15s, transform .16s var(--ease); }
+.tile.loud { --cutout: var(--ink); background: var(--ink); color: var(--paper); }
 .tile > a::after { content: ""; position: absolute; inset: 0; border-radius: 28px; }
 .tile > a:focus-visible { outline: 0; }
 .tile > a:focus-visible::after { outline: 3px solid var(--pink); outline-offset: -3px; }
@@ -89,7 +86,6 @@ button { background: none; border: 0; padding: 0; cursor: pointer; }
 .who > span { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .share { position: relative; z-index: 1; margin: -10px -12px -10px auto; padding: 10px 12px; font-weight: 500; }
 
-/* Only the row of chips and the plus catch taps, the rest of the tile still opens the post. */
 .react { display: flex; align-items: center; margin: 10px 0 -8px -10px; }
 .chips { display: flex; flex-wrap: wrap; gap: 0 3px; height: 40px; overflow: hidden; }
 .chip, .more { position: relative; z-index: 1; display: flex; align-items: center; gap: 6px; height: 40px; padding: 0 10px; border-radius: 100px; font-weight: 500; font-variant-numeric: tabular-nums; transition: transform .16s var(--ease); }
@@ -106,7 +102,7 @@ button { background: none; border: 0; padding: 0; cursor: pointer; }
 #picker button { height: 44px; font-size: 24px; border-radius: 12px; transition: transform .16s var(--ease); }
 
 @media (hover: hover) and (pointer: fine) {
-	.tile:hover { --hole: var(--pink); background: var(--pink); color: var(--on-pink); }
+	.tile:hover { --cutout: var(--pink); background: var(--pink); color: var(--on-pink); }
 	.share { opacity: 0; transition: opacity .15s; }
 	.tile:hover .share, .share:focus-visible, .share.done { opacity: 1; }
 	.chip:hover, .more:hover { background: color-mix(in srgb, currentColor 12%, transparent); }
@@ -121,7 +117,7 @@ button { background: none; border: 0; padding: 0; cursor: pointer; }
 .one { max-width: 960px; margin: 0 auto; padding: 24px var(--edge) 0; }
 .out h1 { margin-bottom: 12px; }
 .out p { color: var(--muted); max-width: 30em; margin-bottom: 32px; }
-.sheet { --hole: var(--pink); background: var(--pink); color: var(--on-pink); border-radius: 28px; padding: 40px; }
+.sheet { --cutout: var(--pink); background: var(--pink); color: var(--on-pink); border-radius: 28px; padding: 40px; }
 .sheet .words { white-space: pre-line; font-size: 22px; line-height: 1.5; }
 .sheet.xl .words { font-size: clamp(44px, 7vw, 84px); line-height: 1.05; letter-spacing: -.045em; }
 .sheet.l .words { font-size: clamp(30px, 4.2vw, 48px); line-height: 1.18; letter-spacing: -.035em; }
@@ -138,8 +134,7 @@ button { background: none; border: 0; padding: 0; cursor: pointer; }
 .end a + a { margin-left: 24px; }
 .huge { width: 100%; margin-top: 24px; color: var(--ink); font-weight: 500; font-size: 23.4vw; line-height: 1; letter-spacing: -.065em; margin-left: -.05em; margin-bottom: -.06em; user-select: none; -webkit-user-select: none; }
 
-/* The picture that goes out with a shared link, 1200 by 630. */
-.card { --hole: var(--pink); display: flex; flex-direction: column; justify-content: space-between; width: 1200px; height: 630px; padding: 64px; background: var(--pink); color: var(--on-pink); overflow: hidden; }
+.card { --cutout: var(--pink); display: flex; flex-direction: column; justify-content: space-between; width: 1200px; height: 630px; padding: 64px; background: var(--pink); color: var(--on-pink); overflow: hidden; }
 .card .words { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 7; overflow: hidden; font-size: 44px; line-height: 1.25; }
 .card.m .words { font-size: 58px; line-height: 1.2; -webkit-line-clamp: 5; letter-spacing: -.035em; }
 .card.l .words { font-size: 82px; line-height: 1.08; -webkit-line-clamp: 4; letter-spacing: -.045em; }
@@ -149,7 +144,6 @@ button { background: none; border: 0; padding: 0; cursor: pointer; }
 .card .who .face { font-size: 72px; }
 .card b { margin-left: auto; font-weight: 500; }
 
-/* Tamil has tall marks above and below, tight lines cut them off. */
 .words:lang(ta), .card .words:lang(ta), .tile .words:lang(ta), .sheet .words:lang(ta) { line-height: 1.4; letter-spacing: 0; }
 .tile .words:lang(ta) { font-size: 20px; }
 .card.l .words:lang(ta) { font-size: 68px; }

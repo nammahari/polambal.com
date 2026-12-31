@@ -10,7 +10,6 @@ CREATE TABLE posts (
 CREATE INDEX posts_wall ON posts (n) WHERE hidden = 0;
 CREATE INDEX posts_kind ON posts (kind, n) WHERE hidden = 0;
 
--- `who` is a salted hash, only there so one person can't report a post twice.
 CREATE TABLE reports (
 	post_id TEXT NOT NULL,
 	who TEXT NOT NULL,

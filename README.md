@@ -11,7 +11,7 @@ One Cloudflare Worker renders every page as plain HTML. Posts live in D1. When s
     npm run setup
     npm run dev
 
-Open http://localhost:5191. `npm run setup` adds a few made-up posts, only on your machine.
+Open http://localhost:5191. `npm run setup` adds a few made-up posts, only on your machine. Never run `dev/seed.sql` against the live database.
 
     npm test
 
@@ -27,7 +27,7 @@ Put your own `database_id` in `wrangler.jsonc` and your own domains in the `depl
 
 ## Looking after the wall
 
-A post hides itself after five different people report it. A visitor's IP address is never saved. Reports keep a salted hash of it, so one person counts once. Reactions use a random key that the visitor's browser makes up, also hashed, and different on every post.
+A post hides itself after five different people report it. A visitor's IP address is never saved. Reports keep a salted hash of it, so one person counts once. Reactions use a random key that the visitor's browser makes up, also hashed, and different on every post. Request logs and traces are off in `wrangler.jsonc` because they can hold visitor details.
 
 Take a post down, using the last part of its address:
 

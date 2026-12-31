@@ -1,4 +1,3 @@
--- Made-up posts for working on the site locally. Never run this against the live database.
 INSERT INTO posts (id, text, name, created_at) VALUES
 ('aaaaaaa2', 'I have been told "just two minutes" by the same auto driver for the last forty minutes. At this point I live here. I have named the tree. The tree is called Senthil. Senthil is a better listener than the auto driver, the traffic police and most of my cousins. If anybody is looking for me, I am at the junction, I am fine, I have biscuits, and I will be raising a family with Senthil shortly.
 
