@@ -43,6 +43,8 @@ button { background: none; border: 0; padding: 0; cursor: pointer; }
 
 .top { display: flex; align-items: center; height: 80px; padding: 0 var(--edge); }
 .name { padding: 10px 0; font-size: 22px; font-weight: 500; letter-spacing: -.04em; }
+/* The logo looks around. site.js moves these. */
+.word .face > :not(:first-child), .say .face > :not(:first-child) { transform-box: fill-box; transform-origin: center; transition: transform .2s var(--ease); }
 .word { white-space: nowrap; }
 .word .face { width: .56em; height: .56em; margin: 0 .035em; vertical-align: -.015em; }
 

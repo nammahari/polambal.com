@@ -33,6 +33,57 @@ if (location.pathname.startsWith('/p/') && location.search) history.replaceState
 const form = document.querySelector('.write');
 if (form) write(form);
 
+const logos = document.querySelectorAll('.word .face, .say .face');
+if (!matchMedia('(prefers-reduced-motion: reduce)').matches) wake(logos);
+
+// The logo watches the cursor, blinks now and then, and ripples its mouth when touched.
+function wake(faces) {
+	let at, waiting = false;
+
+	const look = () => {
+		waiting = false;
+		// Read every position before moving anything, so the page is laid out once.
+		const boxes = [...faces].map(f => f.getBoundingClientRect());
+		faces.forEach((face, i) => {
+			const b = boxes[i], x = at.x - b.x - b.width / 2, y = at.y - b.y - b.height / 2;
+			// Full turn once the cursor is a little way off, gentler when it is right on the face.
+			const far = Math.max(Math.hypot(x, y), b.width / 2, 60);
+			const [, left, right, mouth] = face.children;
+			left.style.transform = right.style.transform = `translate(${x / far * 4}px, ${y / far * 3.5}px)`;
+			mouth.style.transform = `translate(${x / far * 2.2}px, ${y / far * 1.8}px)`;
+		});
+	};
+	const follow = e => {
+		at = { x: e.clientX, y: e.clientY };
+		if (!waiting) requestAnimationFrame(look);
+		waiting = true;
+	};
+	addEventListener('pointermove', follow, { passive: true });
+	addEventListener('pointerdown', follow, { passive: true });
+
+	const blink = face => {
+		for (const eye of face.querySelectorAll('.eye')) eye.animate({ scale: ['1 1', '1 .1', '1 1'] }, { duration: 170, easing: 'ease-in-out' });
+	};
+	const ripple = face => {
+		const mouth = face.querySelector('.mouth');
+		if (mouth.getAnimations().some(a => a.id === 'ripple')) return;
+		blink(face);
+		mouth.animate({ scale: ['1 1', '1 -1', '1 1', '1 -1', '1 1'] }, { id: 'ripple', duration: 640, easing: 'ease-in-out' });
+	};
+	for (const face of faces) {
+		// The one in the header is tiny, so its whole link counts.
+		const target = face.closest('a') ?? face;
+		target.addEventListener('pointerenter', () => ripple(face));
+		target.addEventListener('pointerdown', () => ripple(face));
+	}
+
+	const later = () => setTimeout(() => {
+		if (!document.hidden) faces.forEach(blink);
+		later();
+	}, 2500 + Math.random() * 4000);
+	later();
+}
+
 function write(form) {
 	const { text, name } = form.elements, mouth = form.querySelector('.mouth'), closed = mouth.getAttribute('d'), left = document.getElementById('left');
 	const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
