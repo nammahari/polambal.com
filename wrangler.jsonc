@@ -1,0 +1,15 @@
+{
+	"$schema": "node_modules/wrangler/config-schema.json",
+	"name": "polambal",
+	"main": "src/worker.js",
+	"compatibility_date": "2026-12-18",
+	"preview_urls": false,
+	"assets": { "directory": "public", "binding": "ASSETS" },
+	"rules": [{ "type": "Text", "globs": ["**/*.css"], "fallthrough": true }],
+	"d1_databases": [{ "binding": "DB", "database_name": "polambal", "database_id": "864fbc49-9893-4d27-a73a-6f8902f9afd1", "migrations_dir": "migrations" }],
+	"r2_buckets": [{ "binding": "CARDS", "bucket_name": "polambal-cards" }],
+	"browser": { "binding": "BROWSER" },
+	"ratelimits": [{ "name": "LIMIT", "namespace_id": "5191", "simple": { "limit": 4, "period": 60 } }],
+	// Only our own error lines. Request logs and traces can hold visitor details, and this wall is anonymous.
+	"observability": { "enabled": true, "logs": { "enabled": true, "invocation_logs": false }, "traces": { "enabled": false } }
+}
