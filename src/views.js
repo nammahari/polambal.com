@@ -12,7 +12,9 @@ const MOUTH = { rant: 'M13 28Q20 21 27 28Q20 21 13 28Z', advice: 'M13 25Q20 32 2
 const face = (kind, relieved) => `<svg class="face" viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="20" r="20"/>${relieved
 	? '<path d="M10 16Q13 19 16 16M24 16Q27 19 30 16"/>'
 	: '<circle class="eye" cx="13" cy="15" r="2.6"/><circle class="eye" cx="27" cy="15" r="2.6"/>'}<path class="mouth" d="${MOUTH[kind]}"/></svg>`;
-const wordmark = `<span class="sr">polambal</span><span class="word" aria-hidden="true">p${face('rant')}lambal</span>`;
+// The logo is for rants and advice both, so it is caught mid-sentence, not sad or happy.
+const logo = '<svg class="face" viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="20" r="20"/><circle class="eye" cx="13" cy="15" r="2.6"/><circle class="eye" cx="27" cy="15" r="2.6"/><ellipse class="eye" cx="20" cy="26.5" rx="6.2" ry="4.6"/></svg>';
+const wordmark = `<span class="sr">polambal</span><span class="word" aria-hidden="true">p${logo}lambal</span>`;
 
 function page({ title, description, url, path = '', image = '/og.png', robots, body, here }) {
 	const link = (href, words) => `<a href="${href}"${here === href ? ' aria-current="page"' : ''}>${words}</a>`;
