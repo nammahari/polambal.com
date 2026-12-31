@@ -7,7 +7,7 @@
 		"setup": "wrangler d1 migrations apply DB --local && wrangler d1 execute DB --local --file dev/seed.sql",
 		"dev": "wrangler dev --ip 127.0.0.1 --port 5191",
 		"test": "node --test",
-		"deploy": "wrangler deploy --domain polambal.com --domain www.polambal.com"
+		"deploy": "wrangler deploy --route 'polambal.com/*' --domain www.polambal.com"
 	},
 	"devDependencies": {
 		"wrangler": "4.177.0"

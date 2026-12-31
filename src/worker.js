@@ -31,7 +31,8 @@ export default {
 
 async function route(req, env, ctx) {
 	const url = new URL(req.url), path = url.pathname;
-	if (url.hostname.startsWith('www.')) return Response.redirect(`https://${url.hostname.slice(4)}${path}${url.search}`, 301);
+	const host = url.hostname.replace(/^www\./, ''), local = host === 'localhost' || host === '127.0.0.1';
+	if (!local && (host !== url.hostname || url.protocol === 'http:')) return Response.redirect(`https://${host}${path}${url.search}`, 301);
 
 	if (req.method === 'POST') {
 		if (req.headers.get('origin') !== url.origin) return new Response('Wrong origin', { status: 403 });
